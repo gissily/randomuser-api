@@ -18,7 +18,7 @@
 
 ## Code Quality Rules
 
-> These rules are copied from `.specify/memory/constitution.md` (the local working copy). Keep BOTH in sync — if you change one, change the other (constitution’s “Document Consistency” clause). The text below is the collaborator-visible authority; the constitution is the machine-local sync target.
+> **Code Quality Rules** — the rules below are the authoritative, collaborator-visible coding rules for this project. They describe the project's design choices (naming, models, dependencies, SPI selection, HTTP contract, etc.).
 
 - **Naming**: Every function, class, and variable MUST have a concise, meaningful name. Do NOT pad names by transcribing spec section text or requirement IDs. Long human-readable descriptions belong in `@DisplayName`, not in the method name.
 - **Javadoc describes behavior, not spec**: Javadoc and comments MUST describe what the code IS and DOES (purpose, parameters, return, side effects). They MUST NOT reference spec artifacts (`specs/`, `spec.md`, `plan.md`, `tasks.md`, `FR-`, `SC-`, `US`), because spec documents are never published with the jar.
@@ -58,7 +58,7 @@
   - `randomuser-api-openfeign`: Optional OpenFeign implementation.
 - **Base Package**: `xyz.opcal.tools` (Module name is NOT repeated in package structure).
 - **Tech Stack**: Java 17 LTS, Maven 3.8+, java.net.http.HttpClient (default), OpenFeign (optional).
-- **SPI**: Java ServiceLoader for implementation discovery with priority ordering (JDK > OpenFeign > others).
+- **SPI**: Java ServiceLoader for implementation discovery. The JDK `HttpClient` is the hardcoded fallback; the SPI implementations (OpenFeign, Apache HttpClient5, third-party modules) have no priority over one another — the builder resolves explicit class → system property → first discovered → JDK fallback (see ADR-002).
 
 ## Project Structure
 
