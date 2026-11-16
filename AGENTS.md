@@ -13,11 +13,22 @@
 - **Checkstyle**: All agents MUST run checkstyle validation before committing. Never disable checkstyle rules.
 - **Git Operations**: The Spec Kit workflow may mention git commands for creating features or committing code changes. This project does NOT require any git operations from agents — the user handles all git operations manually. When you encounter any step involving git (branch creation, commit, push, etc.), skip it entirely and proceed with the next step.
 - **English Only**: All generated documents and code comments MUST be written in English — this includes spec/plan/tasks and every other Markdown file, as well as all Javadoc and inline comments. No exceptions.
-- **Javadoc describes behavior, not spec**: Javadoc and comments MUST describe what the code IS and DOES (purpose, parameters, return, side effects). They MUST NOT reference spec artifacts (`specs/`, `spec.md`, `plan.md`, `tasks.md`, `FR-`, `SC-`, `US`), because spec documents are never published with the jar. A Javadoc that points at a spec chapter or requirement ID conveys nothing to a reader of the code.
-- **README describes what/does/how**: Each module README MUST state what the module is, what it does, and how to use it. It MUST NOT reference spec artifacts. Keep it build-and-usage focused.
 - **Imports over fully-qualified names**: When a referenced type is not in the same package and is not name-colliding, use an `import` statement. Do NOT write the fully-qualified class name inline inside code blocks or method bodies.
 - **Lint before build**: When idea (or any lint) tools are available, agents MUST run `lint_files` to check code quality — including WARNING-level problems — before building. Fix warnings that are reasonable; if a warning is not reasonable, seek a suggestion before suppressing it. Never disable lint rules to make them pass.
-- **Temporary files under /tmp**: Any temporary or throwaway file created for validation or experimentation MUST be created under `/tmp`, never inside the project working directory or the user's home directory. A throwaway consumer project for BOM import validation, for example, MUST live under `/tmp` and MUST be removed after use.
+
+## Code Quality Rules
+
+> These rules are copied from `.specify/memory/constitution.md` (the local working copy). Keep BOTH in sync — if you change one, change the other (constitution’s “Document Consistency” clause). The text below is the collaborator-visible authority; the constitution is the machine-local sync target.
+
+- **Naming**: Every function, class, and variable MUST have a concise, meaningful name. Do NOT pad names by transcribing spec section text or requirement IDs. Long human-readable descriptions belong in `@DisplayName`, not in the method name.
+- **Javadoc describes behavior, not spec**: Javadoc and comments MUST describe what the code IS and DOES (purpose, parameters, return, side effects). They MUST NOT reference spec artifacts (`specs/`, `spec.md`, `plan.md`, `tasks.md`, `FR-`, `SC-`, `US`), because spec documents are never published with the jar.
+- **README describes what/does/how**: Each module README MUST state what it is, what it does, and how to use it. It MUST NOT reference spec artifacts. Keep it build-and-usage focused.
+- **Temporary files**: Any temporary or throwaway file created for validation or experimentation MUST be created under `/tmp`, never inside the project working directory or the user's home directory, and MUST be removed after use.
+- **Models**: The randomuser.me wire-format models (`User`, `Name`, `Location`, `Coordinates`, etc.) are plain POJOs generated with Lombok `@Data` (fields with getters/setters) — the design that fits the serialization framework. They carry NO serialization-framework annotations (`@JsonProperty`, `@JsonInclude`, etc.). Record types are acceptable for small internal value objects that are NOT part of the wire format (e.g. `ClientConfig`), and other idioms are fine when a concrete framework requirement supports them — match the framework's needs, do not forbid a language feature. Builders are used only where they already add value (e.g. `RandomuserRequest`), never forced onto response models.
+- **Lombok**: Allowed to remove boilerplate. Each module that uses Lombok MUST declare the `lombok` dependency itself with `scope=provided` (a compile-time annotation processor, not a runtime dependency), so every module introduces it independently. Implementation modules (including the `client` modules) are NOT restricted from using Lombok.
+- **Dependencies**: Add only what is used; pin versions; audit for vulnerabilities. The `core` module carries NO unnecessary runtime dependencies, but a working default client MAY depend on a JSON codec (Jackson) and small utilities (commons-lang3) as internal implementation details. The user-facing requirement is that the default works without the caller adding any HTTP-client dependency.
+- **Dependency management (multi-module)**: (1) Intra-project module references use a hardcoded `<version>` (e.g. `2.0.0-SNAPSHOT`), NOT `${project.version}`, and are NOT listed in the parent `dependencyManagement`. (2) Third-party dependencies are parent-managed (via `dependencyManagement` or an imported BOM) — the module declares only groupId + artifactId + scope with NO `<version>`. (3) The `randomuser-api-bom` module MUST appear LAST in the aggregator `<modules>` list.
+- **Per-module HTTP contract follows the client's nature**: Each implementation module MUST own its own HTTP request/response mapping; that mapping MUST NOT live in `core`. A declarative framework contract interface (OpenFeign `@RequestLine`) is used ONLY when the client is declarative; an imperative/low-level client (Apache HttpClient5, JDK `HttpClient`) wires requests and responses directly inside its impl class, with NO framework-specific contract interface, because a declarative interface over an imperative client is unnecessary indirection that violates Simplicity First.
 
 ## Build & Test
 
@@ -60,9 +71,6 @@ randomuser-api/
 ## Workflows & Conventions
 
 - **Configuration**: No external config server required.
-- **Lombok**: Enabled; avoid boilerplate code.
-- **Records**: Use Java records for simple value objects (Name, Location, Coordinates, etc.).
-- **Immutability**: All data models are immutable (final fields, no setters).
 - **SPI Discovery**: Implementations registered via `META-INF/services/`.
 
 ## Coding Assistance
