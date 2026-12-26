@@ -7,7 +7,7 @@
 	<parent>
 		<groupId>xyz.opcal.build</groupId>
 		<artifactId>opcal-commons-build</artifactId>
-		<version>4.1.3</version>
+		<version>4.1.4</version>
 		<relativePath/>
 	</parent>
 
@@ -216,6 +216,7 @@
 		<module>randomuser-api-core</module>
 		<module>randomuser-api-openfeign</module>
 		<module>randomuser-api-apachehttpclient</module>
+		<module>randomuser-api-jetty</module>
 		<module>randomuser-api-bom</module>
 	</modules>
 
