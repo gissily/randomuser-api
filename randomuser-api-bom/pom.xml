@@ -37,6 +37,11 @@
                 <artifactId>randomuser-api-jetty</artifactId>
                 <version>2.0.0-SNAPSHOT</version>
             </dependency>
+            <dependency>
+                <groupId>xyz.opcal.tools</groupId>
+                <artifactId>randomuser-api-restclient</artifactId>
+                <version>2.0.0-SNAPSHOT</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 </project>
