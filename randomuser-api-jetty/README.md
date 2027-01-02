@@ -38,7 +38,7 @@ models (`RandomuserResponse`, `User`, ...) and the same `random(...)` method sur
 
 The API base URL and timeout are configured through the builder and flow to the underlying
 Jetty client; connection management otherwise uses Jetty's internal defaults. Every transport
-and HTTP failure — timeouts, interrupted calls, non-2xx responses (including HTTP 429), and
+and HTTP failure — timeouts, interrupted calls, non-200 responses (including HTTP 429), and
 malformed JSON — is reported as the core module's `RandomUserApiException`.
 
 ## SPI auto-discovery

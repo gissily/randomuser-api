@@ -25,7 +25,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
 
-import lombok.extern.slf4j.Slf4j;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -50,12 +49,10 @@ import xyz.opcal.tools.response.RandomuserResponse;
  *   <li>default 30-second timeout, overridable via the builder;</li>
  *   <li>no automatic retry — timeouts and network failures throw
  *       {@link RandomUserApiException};</li>
- *   <li>HTTP 429 logs a warning and throws {@link RandomUserApiException};</li>
- *   <li>all other 4xx/5xx responses throw {@link RandomUserApiException} with the
- *       status code and body embedded.</li>
+ *   <li>non-200 responses throw {@link RandomUserApiException} with the status code
+ *       and body embedded.</li>
  * </ul>
  */
-@Slf4j
 public class JDKRandomUserClient implements RandomUserClient {
 
 	private final HttpClient httpClient;
@@ -122,16 +119,12 @@ public class JDKRandomUserClient implements RandomUserClient {
 	 *
 	 * @param response the HTTP response.
 	 * @return the response body bytes.
-	 * @throws RandomUserApiException when the status is 429 or outside the 2xx range.
+	 * @throws RandomUserApiException when the status is not 200.
 	 */
 	private byte[] checkStatus(HttpResponse<byte[]> response) {
 		int status = response.statusCode();
 		byte[] body = response.body();
-		if (status == 429) {
-			log.warn("Rate limited by randomuser.me (HTTP 429); no automatic retry");
-			throw new RandomUserApiException(status, "Rate limited (HTTP 429): Too Many Requests", new String(body, StandardCharsets.UTF_8));
-		}
-		if (status < 200 || status >= 300) {
+		if (status != 200) {
 			throw new RandomUserApiException(status, "Unexpected HTTP status " + status, new String(body, StandardCharsets.UTF_8));
 		}
 		return body;

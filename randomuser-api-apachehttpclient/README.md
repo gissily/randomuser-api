@@ -40,7 +40,7 @@ method surface:
 
 The API base URL and timeout are configured through the builder; the timeout becomes the
 Apache connect timeout and the per-request response timeout. Every transport and HTTP
-failure — timeouts, I/O errors, non-2xx responses (including HTTP 429), and malformed
+failure — timeouts, I/O errors, non-200 responses (including HTTP 429), and malformed
 JSON — is reported as the core module's `RandomUserApiException`.
 
 ## SPI auto-discovery

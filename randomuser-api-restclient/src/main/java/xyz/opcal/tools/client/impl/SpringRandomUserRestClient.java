@@ -20,8 +20,6 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-import lombok.extern.slf4j.Slf4j;
-
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
@@ -45,7 +43,6 @@ import xyz.opcal.tools.response.RandomuserResponse;
  * HTTP failures retain their status and raw body; transport and decoding
  * failures use the shared no-response exception shape.
  */
-@Slf4j
 public class SpringRandomUserRestClient implements RandomUserClient {
 
 	private final RestClient restClient;
@@ -96,11 +93,7 @@ public class SpringRandomUserRestClient implements RandomUserClient {
 			return result;
 		} catch (RestClientResponseException e) {
 			int status = e.getStatusCode().value();
-			if (status == 429) {
-				log.warn("Rate limited by randomuser.me (HTTP 429); no automatic retry");
-			}
-			throw new RandomUserApiException(status,
-					status == 429 ? "Rate limited (HTTP 429): Too Many Requests" : "Unexpected HTTP status " + status,
+			throw new RandomUserApiException(status, "Unexpected HTTP status " + status,
 					e.getResponseBodyAsString(StandardCharsets.UTF_8), e);
 		} catch (RestClientException e) {
 			throw new RandomUserApiException("Request to " + uri + " failed", e);

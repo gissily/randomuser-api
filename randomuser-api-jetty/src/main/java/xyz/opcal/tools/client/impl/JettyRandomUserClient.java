@@ -29,7 +29,6 @@ import org.eclipse.jetty.client.HttpClient;
 import org.eclipse.jetty.client.Request;
 import org.eclipse.jetty.http.HttpMethod;
 
-import lombok.extern.slf4j.Slf4j;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.DeserializationFeature;
@@ -51,11 +50,10 @@ import xyz.opcal.tools.response.RandomuserResponse;
  * {@link RandomuserResponse}, while the versioned endpoints return the raw {@code Map<String, Object>}.
  * The {@code /api} segment is part of the endpoint path, not the base URL.
  *
- * <p>Every transport and HTTP failure — timeouts, interrupted calls, non-2xx responses, and
+ * <p>Every transport and HTTP failure — timeouts, interrupted calls, non-200 responses, and
  * malformed JSON — is mapped to the core module's {@link RandomUserApiException} so callers see a
  * single, implementation-agnostic error contract instead of a Jetty-specific exception.
  */
-@Slf4j
 public class JettyRandomUserClient implements RandomUserClient {
 
 	private static final String JSON_MEDIA_TYPE = "application/json";
@@ -150,7 +148,7 @@ public class JettyRandomUserClient implements RandomUserClient {
 	 *
 	 * @param response the HTTP response.
 	 * @return the response body bytes, or an empty array when no body is present.
-	 * @throws RandomUserApiException when the status is 429 or outside the 2xx range.
+	 * @throws RandomUserApiException when the status is not 200.
 	 */
 	private byte[] checkStatus(ContentResponse response) {
 		int status = response.getStatus();
@@ -158,12 +156,7 @@ public class JettyRandomUserClient implements RandomUserClient {
 		if (body == null) {
 			body = new byte[0];
 		}
-		if (status == 429) {
-			log.warn("Rate limited by randomuser.me (HTTP 429); no automatic retry");
-			throw new RandomUserApiException(status, "Rate limited (HTTP 429): Too Many Requests",
-					new String(body, StandardCharsets.UTF_8));
-		}
-		if (status < 200 || status >= 300) {
+		if (status != 200) {
 			throw new RandomUserApiException(status, "Unexpected HTTP status " + status,
 					new String(body, StandardCharsets.UTF_8));
 		}

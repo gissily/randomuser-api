@@ -77,7 +77,7 @@ version (for example `location.street` is a string in older versions but an obje
 
 ### Error handling
 
-Every failure — a non-2xx HTTP status, a decode error, a network failure, or an HTTP 429 rate
+Every failure — a non-200 HTTP status, a decode error, a network failure, or an HTTP 429 rate
 limit — is thrown as `RandomUserApiException`, which exposes the HTTP status code, the message,
 and the response body.
 

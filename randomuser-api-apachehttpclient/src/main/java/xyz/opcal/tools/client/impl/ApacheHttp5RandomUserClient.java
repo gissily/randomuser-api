@@ -33,12 +33,10 @@ import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.HttpException;
-import org.apache.hc.core5.http.HttpStatus;
 import org.apache.hc.core5.http.io.HttpClientResponseHandler;
 import org.apache.hc.core5.http.message.BasicHeader;
 import org.apache.hc.core5.util.Timeout;
 
-import lombok.extern.slf4j.Slf4j;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.DeserializationFeature;
@@ -59,11 +57,10 @@ import xyz.opcal.tools.response.RandomuserResponse;
  * to the typed {@link RandomuserResponse}, while the versioned endpoints return the raw {@code Map<String, Object>}. The {@code /api} segment is part of the
  * endpoint path, not the base URL.
  *
- * <p>Every transport and HTTP failure — connection errors, timeouts, non-2xx responses, and
+ * <p>Every transport and HTTP failure — connection errors, timeouts, non-200 responses, and
  * malformed JSON — is mapped to the core module's {@link RandomUserApiException} so callers see a single, implementation-agnostic error contract instead of an
  * Apache-specific exception.
  */
-@Slf4j
 public class ApacheHttp5RandomUserClient implements RandomUserClient {
 
 	private static final String API = RandomUserClient.API;
@@ -194,12 +191,7 @@ public class ApacheHttp5RandomUserClient implements RandomUserClient {
 		public T handleResponse(ClassicHttpResponse response) throws HttpException, IOException {
 			int status = response.getCode();
 			byte[] body = readBody(response);
-			if (status == HttpStatus.SC_TOO_MANY_REQUESTS) {
-				log.warn("Rate limited by randomuser.me (HTTP 429); no automatic retry");
-				throw new RandomUserApiException(status, "Rate limited (HTTP 429): Too Many Requests",
-						new String(body, StandardCharsets.UTF_8));
-			}
-			if (status < 200 || status >= 300) {
+			if (status != 200) {
 				throw new RandomUserApiException(status, "Unexpected HTTP status " + status,
 						new String(body, StandardCharsets.UTF_8));
 			}
