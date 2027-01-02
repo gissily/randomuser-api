@@ -27,29 +27,29 @@ import xyz.opcal.tools.client.ClientConfig;
 import xyz.opcal.tools.client.RandomUserClient;
 
 /**
- * Tests for {@link ApacheHttpClientFactory#create(ClientConfig)}.
+ * Tests for {@link ApacheHttp5RandomUserClientFactory#create(ClientConfig)}.
  */
-class ApacheHttpClientFactoryTest {
+class ApacheHttp5RandomUserClientFactoryTest {
 
 	@Test
 	@DisplayName("create with a timeout returns an Apache HttpClient5 client")
 	void createWithTimeout() {
-		ApacheHttpClientFactory factory = new ApacheHttpClientFactory();
+		ApacheHttp5RandomUserClientFactory factory = new ApacheHttp5RandomUserClientFactory();
 		ClientConfig config = new ClientConfig(RandomUserClient.DEFAULT_API_URL, Duration.ofSeconds(10));
 
 		RandomUserClient client = factory.create(config);
 
-		assertInstanceOf(ApacheHttpClientImpl.class, client);
+		assertInstanceOf(ApacheHttp5RandomUserClient.class, client);
 	}
 
 	@Test
 	@DisplayName("create without a timeout returns an Apache HttpClient5 client")
 	void createWithoutTimeout() {
-		ApacheHttpClientFactory factory = new ApacheHttpClientFactory();
+		ApacheHttp5RandomUserClientFactory factory = new ApacheHttp5RandomUserClientFactory();
 		ClientConfig config = new ClientConfig(RandomUserClient.DEFAULT_API_URL, null);
 
 		RandomUserClient client = factory.create(config);
 
-		assertInstanceOf(ApacheHttpClientImpl.class, client);
+		assertInstanceOf(ApacheHttp5RandomUserClient.class, client);
 	}
 }

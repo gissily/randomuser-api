@@ -28,10 +28,10 @@ import xyz.opcal.tools.client.RandomUserClientFactory;
  * base URL and timeout arrive through {@link #create(ClientConfig)}, so the factory is a
  * stateless singleton.
  */
-public class JDKHttpClientFactory implements RandomUserClientFactory {
+public class JDKRandomUserClientFactory implements RandomUserClientFactory {
 
 	@Override
 	public RandomUserClient create(ClientConfig config) {
-		return new JDKHttpClientImpl(config);
+		return new JDKRandomUserClient(config);
 	}
 }

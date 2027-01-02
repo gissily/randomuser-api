@@ -43,7 +43,7 @@ malformed JSON — is reported as the core module's `RandomUserApiException`.
 
 ## SPI auto-discovery
 
-The factory `JettyHttpClientFactory` is registered via
+The factory `JettyRandomUserClientFactory` is registered via
 `META-INF/services/xyz.opcal.tools.client.RandomUserClientFactory`, so it is discovered by the
 core module's `ServiceLoader`-based selection. No manual wiring is required.
 
@@ -56,11 +56,11 @@ hardcoded fallback):
 ```java
 // Explicit by factory class
 RandomUserClient c1 = RandomUserClient.builder()
-        .implementation(JettyHttpClientFactory.class).build();
+        .implementation(JettyRandomUserClientFactory.class).build();
 
 // Via system property (factory full name)
 System.setProperty("randomuser.client.impl",
-        "xyz.opcal.tools.client.impl.JettyHttpClientFactory");
+        "xyz.opcal.tools.client.impl.JettyRandomUserClientFactory");
 RandomUserClient c2 = RandomUserClient.builder().build();
 ```
 

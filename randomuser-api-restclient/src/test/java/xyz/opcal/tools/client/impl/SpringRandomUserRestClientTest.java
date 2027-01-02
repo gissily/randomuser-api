@@ -36,14 +36,14 @@ import xyz.opcal.tools.response.result.User;
 /**
  * Integration tests exercising the real randomuser.me API through the RestClient client.
  */
-class RestClientImplTest {
+class SpringRandomUserRestClientTest {
 
 	private static RandomUserClient liveClient() {
 		String apiUrl = System.getenv().getOrDefault("CUSTOMER_RUSER_API_URL", RandomUserClient.DEFAULT_API_URL);
 		return RandomUserClient.builder()
 				.apiUrl(apiUrl)
 				.timeout(Duration.ofSeconds(30))
-				.implementation(RestClientFactory.class)
+				.implementation(SpringRandomUserRestClientFactory.class)
 				.build();
 	}
 
@@ -98,7 +98,7 @@ class RestClientImplTest {
 		RandomUserClient client = RandomUserClient.builder()
 				.apiUrl(apiUrl)
 				.timeout(Duration.ofSeconds(10))
-				.implementation(RestClientFactory.class)
+				.implementation(SpringRandomUserRestClientFactory.class)
 				.build();
 		RandomuserResponse response = client.random(RandomuserRequest.builder().seed("restclient5").build());
 

@@ -56,7 +56,7 @@ import xyz.opcal.tools.response.RandomuserResponse;
  * </ul>
  */
 @Slf4j
-public class JDKHttpClientImpl implements RandomUserClient {
+public class JDKRandomUserClient implements RandomUserClient {
 
 	private final HttpClient httpClient;
 	private final JsonMapper objectMapper;
@@ -69,7 +69,7 @@ public class JDKHttpClientImpl implements RandomUserClient {
 	 *
 	 * @param config the client configuration carrying the API base URL and HTTP timeout.
 	 */
-	public JDKHttpClientImpl(ClientConfig config) {
+	public JDKRandomUserClient(ClientConfig config) {
 		this.apiUrl = config.apiUrl();
 		this.timeout = config.timeout();
 		this.objectMapper = JsonMapper.builder()

@@ -64,7 +64,7 @@ import xyz.opcal.tools.response.RandomuserResponse;
  * Apache-specific exception.
  */
 @Slf4j
-public class ApacheHttpClientImpl implements RandomUserClient {
+public class ApacheHttp5RandomUserClient implements RandomUserClient {
 
 	private static final String API = RandomUserClient.API;
 
@@ -81,7 +81,7 @@ public class ApacheHttpClientImpl implements RandomUserClient {
 	 * @param config
 	 * 		the client configuration carrying the API base URL and HTTP timeout.
 	 */
-	ApacheHttpClientImpl(ClientConfig config) {
+	ApacheHttp5RandomUserClient(ClientConfig config) {
 		this(buildClient(config), config);
 	}
 
@@ -93,7 +93,7 @@ public class ApacheHttpClientImpl implements RandomUserClient {
 	 * @param config
 	 * 		the client configuration carrying the API base URL and HTTP timeout.
 	 */
-	ApacheHttpClientImpl(CloseableHttpClient httpClient, ClientConfig config) {
+	ApacheHttp5RandomUserClient(CloseableHttpClient httpClient, ClientConfig config) {
 		this.httpClient = httpClient;
 		this.apiUrl = config.apiUrl();
 		this.objectMapper = JsonMapper.builder()

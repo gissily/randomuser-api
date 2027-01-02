@@ -37,7 +37,7 @@ import xyz.opcal.tools.client.RandomUserClientFactory;
  * and timeout through {@link #create(ClientConfig)}. It is registered through
  * the service-loader contract and does not require a Spring application context.
  */
-public class RestClientFactory implements RandomUserClientFactory {
+public class SpringRandomUserRestClientFactory implements RandomUserClientFactory {
 
 	@Override
 	public RandomUserClient create(ClientConfig config) {
@@ -56,7 +56,7 @@ public class RestClientFactory implements RandomUserClientFactory {
 				.configureMessageConverters(converters -> converters.withJsonConverter(new JacksonJsonHttpMessageConverter(
 						JsonMapper.builder().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false).build())))
 				.build();
-		return new RestClientImpl(restClient);
+		return new SpringRandomUserRestClient(restClient);
 	}
 
 }

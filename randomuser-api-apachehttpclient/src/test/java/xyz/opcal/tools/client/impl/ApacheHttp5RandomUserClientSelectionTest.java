@@ -33,7 +33,7 @@ import xyz.opcal.tools.client.RandomUserClient;
  * property, and Java SPI discovery — and that {@link RandomUserClient.Builder#build()} resolves to
  * the Apache HttpClient5-backed client.
  */
-class ApacheHttpClientSelectionTest {
+class ApacheHttp5RandomUserClientSelectionTest {
 
 	/**
 	 * Clears the {@code randomuser.client.impl} system property after each test so a value set by
@@ -48,18 +48,18 @@ class ApacheHttpClientSelectionTest {
 	@DisplayName("explicit implementation class resolves to the Apache HttpClient5 client")
 	void explicitResolvesApache() {
 		RandomUserClient client = RandomUserClient.builder()
-				.implementation(ApacheHttpClientFactory.class)
+				.implementation(ApacheHttp5RandomUserClientFactory.class)
 				.build();
-		assertInstanceOf(ApacheHttpClientImpl.class, client);
+		assertInstanceOf(ApacheHttp5RandomUserClient.class, client);
 	}
 
 	@Test
 	@DisplayName("system property resolves to the Apache HttpClient5 client")
 	void systemPropertyResolvesApache() {
 		System.setProperty(RandomUserClient.SYSTEM_PROPERTY_IMPLEMENTATION,
-				ApacheHttpClientFactory.class.getName());
+				ApacheHttp5RandomUserClientFactory.class.getName());
 		RandomUserClient client = RandomUserClient.builder().build();
-		assertInstanceOf(ApacheHttpClientImpl.class, client);
+		assertInstanceOf(ApacheHttp5RandomUserClient.class, client);
 	}
 
 	@Test
@@ -68,7 +68,7 @@ class ApacheHttpClientSelectionTest {
 		// With the SPI service file registered and no explicit selection, build() must resolve to
 		// the Apache HttpClient5-backed client.
 		RandomUserClient client = RandomUserClient.builder().build();
-		assertInstanceOf(ApacheHttpClientImpl.class, client);
+		assertInstanceOf(ApacheHttp5RandomUserClient.class, client);
 	}
 
 	@Test

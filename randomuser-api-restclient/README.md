@@ -33,7 +33,7 @@ Select the implementation explicitly:
 
 ```java
 RandomUserClient client = RandomUserClient.builder()
-        .implementation(RestClientFactory.class)
+        .implementation(SpringRandomUserRestClientFactory.class)
         .build();
 
 RandomuserResponse response = client.random(RandomuserRequest.builder().build());
@@ -42,7 +42,7 @@ Map<String, Object> versioned = client.random(ApiVersion.V1_1, Map.of("seed", "t
 
 The implementation is also registered through the Java service-loader contract, so
 service discovery finds it on the classpath, and the `randomuser.client.impl`
-system property can select `xyz.opcal.tools.client.impl.RestClientFactory`.
+system property can select `xyz.opcal.tools.client.impl.SpringRandomUserRestClientFactory`.
 
 Configure the API base URL and timeout through the existing builder:
 
@@ -50,7 +50,7 @@ Configure the API base URL and timeout through the existing builder:
 RandomUserClient client = RandomUserClient.builder()
         .apiUrl("https://randomuser.me/")
         .timeout(Duration.ofSeconds(10))
-        .implementation(RestClientFactory.class)
+        .implementation(SpringRandomUserRestClientFactory.class)
         .build();
 ```
 

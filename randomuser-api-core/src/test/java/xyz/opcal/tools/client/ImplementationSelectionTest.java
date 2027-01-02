@@ -24,7 +24,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import xyz.opcal.tools.client.impl.JDKHttpClientImpl;
+import xyz.opcal.tools.client.impl.JDKRandomUserClient;
 
 /**
  * Tests for implementation selection via the system property
@@ -53,7 +53,7 @@ class ImplementationSelectionTest {
 
 		assertNotNull(client);
 		// ExampleFactory delegates to the JDK HttpClient implementation.
-		assertInstanceOf(JDKHttpClientImpl.class, client);
+		assertInstanceOf(JDKRandomUserClient.class, client);
 	}
 
 	@Test
@@ -66,7 +66,7 @@ class ImplementationSelectionTest {
 				.build();
 
 		assertNotNull(client);
-		assertInstanceOf(JDKHttpClientImpl.class, client);
+		assertInstanceOf(JDKRandomUserClient.class, client);
 	}
 
 	@Test
@@ -77,7 +77,7 @@ class ImplementationSelectionTest {
 		// A blank property resolves to nothing, so the JDK fallback is used.
 		RandomUserClient client = RandomUserClient.builder().build();
 
-		assertInstanceOf(JDKHttpClientImpl.class, client);
+		assertInstanceOf(JDKRandomUserClient.class, client);
 	}
 
 	@Test

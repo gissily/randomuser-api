@@ -33,30 +33,30 @@ import xyz.opcal.tools.client.ClientConfig;
 import xyz.opcal.tools.client.RandomUserClient;
 
 /**
- * Tests for {@link JettyHttpClientFactory#create(ClientConfig)}.
+ * Tests for {@link JettyRandomUserClientFactory#create(ClientConfig)}.
  */
-class JettyHttpClientFactoryTest {
+class JettyRandomUserClientFactoryTest {
 
 	@Test
 	@DisplayName("create with a timeout returns a Jetty-backed client")
 	void createWithTimeout() {
-		JettyHttpClientFactory factory = new JettyHttpClientFactory();
+		JettyRandomUserClientFactory factory = new JettyRandomUserClientFactory();
 		ClientConfig config = new ClientConfig(RandomUserClient.DEFAULT_API_URL, Duration.ofSeconds(10));
 
 		RandomUserClient client = factory.create(config);
 
-		assertInstanceOf(JettyHttpClientImpl.class, client);
+		assertInstanceOf(JettyRandomUserClient.class, client);
 	}
 
 	@Test
 	@DisplayName("create without a timeout returns a Jetty-backed client")
 	void createWithoutTimeout() {
-		JettyHttpClientFactory factory = new JettyHttpClientFactory();
+		JettyRandomUserClientFactory factory = new JettyRandomUserClientFactory();
 		ClientConfig config = new ClientConfig(RandomUserClient.DEFAULT_API_URL, null);
 
 		RandomUserClient client = factory.create(config);
 
-		assertInstanceOf(JettyHttpClientImpl.class, client);
+		assertInstanceOf(JettyRandomUserClient.class, client);
 	}
 
 	@Test
@@ -64,7 +64,7 @@ class JettyHttpClientFactoryTest {
 	void createFailsWhenHttpClientFailsToStart() {
 		Exception startFailure = new Exception("failed to bind selector");
 		try (MockedConstruction<HttpClient> construction = mockConstruction(HttpClient.class, (mock, context) -> doThrow(startFailure).when(mock).start())) {
-			JettyHttpClientFactory factory = new JettyHttpClientFactory();
+			JettyRandomUserClientFactory factory = new JettyRandomUserClientFactory();
 			ClientConfig config = new ClientConfig(RandomUserClient.DEFAULT_API_URL, Duration.ofSeconds(10));
 
 			IllegalStateException thrown = assertThrows(IllegalStateException.class, () -> factory.create(config));

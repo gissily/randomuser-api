@@ -42,32 +42,32 @@ import xyz.opcal.tools.client.ClientConfig;
 import xyz.opcal.tools.client.RandomUserClient;
 
 /**
- * Tests for {@link RestClientFactory}.
+ * Tests for {@link SpringRandomUserRestClientFactory}.
  */
-class RestClientFactoryTest {
+class SpringRandomUserRestClientFactoryTest {
 
 	@Test
 	@DisplayName("public no-arg constructor is available for SPI and reflective selection")
 	void publicNoArgConstructor() throws NoSuchMethodException {
-		assertNotNull(RestClientFactory.class.getConstructor());
+		assertNotNull(SpringRandomUserRestClientFactory.class.getConstructor());
 	}
 
 	@Test
 	@DisplayName("create with and without a timeout returns a RestClient implementation")
 	void create() {
-		assertInstanceOf(RestClientImpl.class,
-				new RestClientFactory().create(new ClientConfig(RandomUserClient.DEFAULT_API_URL, Duration.ofSeconds(5))));
-		assertInstanceOf(RestClientImpl.class,
-				new RestClientFactory().create(new ClientConfig(RandomUserClient.DEFAULT_API_URL, null)));
+		assertInstanceOf(SpringRandomUserRestClient.class,
+				new SpringRandomUserRestClientFactory().create(new ClientConfig(RandomUserClient.DEFAULT_API_URL, Duration.ofSeconds(5))));
+		assertInstanceOf(SpringRandomUserRestClient.class,
+				new SpringRandomUserRestClientFactory().create(new ClientConfig(RandomUserClient.DEFAULT_API_URL, null)));
 	}
 
 	@Test
 	@DisplayName("create builds a RestClient and hands it to the implementation")
 	void createBuildsRestClient() {
 		AtomicReference<Object> captured = new AtomicReference<>();
-		try (MockedConstruction<RestClientImpl> ignored = mockConstruction(RestClientImpl.class,
+		try (MockedConstruction<SpringRandomUserRestClient> ignored = mockConstruction(SpringRandomUserRestClient.class,
 				(mock, context) -> captureRestClient(captured, context))) {
-			new RestClientFactory().create(new ClientConfig(RandomUserClient.DEFAULT_API_URL, Duration.ofSeconds(7)));
+			new SpringRandomUserRestClientFactory().create(new ClientConfig(RandomUserClient.DEFAULT_API_URL, Duration.ofSeconds(7)));
 		}
 		assertInstanceOf(RestClient.class, captured.get());
 	}
@@ -87,7 +87,7 @@ class RestClientFactoryTest {
 		try (MockedStatic<HttpClient> httpClientStatic = mockStatic(HttpClient.class);
 				MockedConstruction<JdkClientHttpRequestFactory> requestFactories = mockConstruction(JdkClientHttpRequestFactory.class)) {
 			httpClientStatic.when(HttpClient::newBuilder).thenReturn(builder);
-			new RestClientFactory().create(new ClientConfig(RandomUserClient.DEFAULT_API_URL, timeout));
+			new SpringRandomUserRestClientFactory().create(new ClientConfig(RandomUserClient.DEFAULT_API_URL, timeout));
 			verify(builder).connectTimeout(timeout);
 			verify(requestFactories.constructed().get(0)).setReadTimeout(timeout);
 		}
@@ -102,7 +102,7 @@ class RestClientFactoryTest {
 		try (MockedStatic<HttpClient> httpClientStatic = mockStatic(HttpClient.class);
 				MockedConstruction<JdkClientHttpRequestFactory> requestFactories = mockConstruction(JdkClientHttpRequestFactory.class)) {
 			httpClientStatic.when(HttpClient::newBuilder).thenReturn(builder);
-			new RestClientFactory().create(new ClientConfig(RandomUserClient.DEFAULT_API_URL, null));
+			new SpringRandomUserRestClientFactory().create(new ClientConfig(RandomUserClient.DEFAULT_API_URL, null));
 			verify(builder, never()).connectTimeout(any());
 			verify(requestFactories.constructed().get(0), never()).setReadTimeout(any(Duration.class));
 		}

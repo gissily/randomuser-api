@@ -30,7 +30,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
-import xyz.opcal.tools.client.impl.JDKHttpClientImpl;
+import xyz.opcal.tools.client.impl.JDKRandomUserClient;
 
 /**
  * Unit tests for the {@link RandomUserClient.Builder}, covering builder configuration and
@@ -50,8 +50,8 @@ class RandomUserClientBuilderTest {
 			RandomUserClient client = RandomUserClient.builder().build();
 
 			assertNotNull(client);
-			// The JDK fallback is created via JDKHttpClientFactory.create(), whose client is a JDKHttpClientImpl.
-			assertInstanceOf(JDKHttpClientImpl.class, client);
+			// The JDK fallback is created via JDKRandomUserClientFactory.create(), whose client is a JDKRandomUserClient.
+			assertInstanceOf(JDKRandomUserClient.class, client);
 		}
 	}
 

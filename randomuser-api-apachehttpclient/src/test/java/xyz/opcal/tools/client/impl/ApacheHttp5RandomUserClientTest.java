@@ -34,9 +34,10 @@ import xyz.opcal.tools.response.RandomuserResponse;
 import xyz.opcal.tools.response.result.User;
 
 /**
- * Integration tests exercising the real randomuser.me API through the Jetty-backed client.
+ * Integration tests exercising the real randomuser.me API through the Apache HttpClient5-backed
+ * client.
  */
-class JettyHttpClientImplTest {
+class ApacheHttp5RandomUserClientTest {
 
 	private static RandomUserClient testClient() {
 		String apiUrl = System.getenv().getOrDefault("CUSTOMER_RUSER_API_URL", RandomUserClient.DEFAULT_API_URL);
@@ -47,7 +48,7 @@ class JettyHttpClientImplTest {
 	@DisplayName("random(Request) returns a typed RandomuserResponse")
 	void randomLatest() {
 		RandomUserClient client = testClient();
-		RandomuserResponse response = client.random(RandomuserRequest.builder().seed("jetty1").build());
+		RandomuserResponse response = client.random(RandomuserRequest.builder().seed("apache1").build());
 
 		assertNotNull(response);
 		assertNotNull(response.getResults());
@@ -59,7 +60,7 @@ class JettyHttpClientImplTest {
 	void versionedRequest() {
 		RandomUserClient client = testClient();
 
-		Map<String, Object> response = client.random(ApiVersion.V1_1, RandomuserRequest.builder().seed("jetty2").build());
+		Map<String, Object> response = client.random(ApiVersion.V1_1, RandomuserRequest.builder().seed("apache2").build());
 
 		assertNotNull(response);
 		assertNotNull(response.get("results"));
@@ -70,7 +71,7 @@ class JettyHttpClientImplTest {
 	void versionedQueryMap() {
 		RandomUserClient client = testClient();
 
-		Map<String, Object> queryMap = Map.of("seed", "jetty3");
+		Map<String, Object> queryMap = Map.of("seed", "apache3");
 		Map<String, Object> response = client.random(ApiVersion.V1_1, queryMap);
 
 		assertNotNull(response);
@@ -81,7 +82,7 @@ class JettyHttpClientImplTest {
 	@DisplayName("response deserializes into the core User POJO")
 	void deserializesUser() {
 		RandomUserClient client = testClient();
-		RandomuserResponse response = client.random(RandomuserRequest.builder().seed("jetty4").build());
+		RandomuserResponse response = client.random(RandomuserRequest.builder().seed("apache4").build());
 
 		assertTrue(Objects.nonNull(response.getResults()));
 		User user = response.getResults().get(0);
@@ -92,11 +93,11 @@ class JettyHttpClientImplTest {
 	}
 
 	@Test
-	@DisplayName("configured apiUrl and timeout are honoured by the Jetty client")
+	@DisplayName("configured apiUrl and timeout are honoured by the Apache HttpClient5 client")
 	void configuredUrlAndTimeout() {
 		String apiUrl = System.getenv().getOrDefault("CUSTOMER_RUSER_API_URL", RandomUserClient.DEFAULT_API_URL);
 		RandomUserClient client = RandomUserClient.builder().apiUrl(apiUrl).timeout(Duration.ofSeconds(10)).build();
-		RandomuserResponse response = client.random(RandomuserRequest.builder().seed("jetty5").build());
+		RandomuserResponse response = client.random(RandomuserRequest.builder().seed("apache5").build());
 
 		assertNotNull(response);
 		assertNotNull(response.getResults());

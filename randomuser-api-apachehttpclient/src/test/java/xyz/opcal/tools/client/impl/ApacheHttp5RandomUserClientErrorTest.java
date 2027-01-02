@@ -56,7 +56,7 @@ import xyz.opcal.tools.request.RandomuserRequest;
  * carrying the desired status/body, so the client exercises its genuine request/response and
  * error-mapping path without a live server.
  */
-class ApacheHttpClientErrorTest {
+class ApacheHttp5RandomUserClientErrorTest {
 
 	private static final String ERROR_BODY = "{\"message\":\"boom\"}";
 
@@ -115,21 +115,21 @@ class ApacheHttpClientErrorTest {
 	 *
 	 * @param status the HTTP status code to return.
 	 * @param body the JSON response body.
-	 * @return a configured {@link ApacheHttpClientImpl}.
+	 * @return a configured {@link ApacheHttp5RandomUserClient}.
 	 */
-	private static ApacheHttpClientImpl clientReturning(int status, String body) throws IOException {
+	private static ApacheHttp5RandomUserClient clientReturning(int status, String body) throws IOException {
 		CloseableHttpClient httpClient = mock(CloseableHttpClient.class);
 		doAnswer(invocation -> {
 			HttpClientResponseHandler<Object> handler = invocation.getArgument(1);
 			return handler.handleResponse(response(status, body));
 		}).when(httpClient).execute(any(BasicClassicHttpRequest.class), any(HttpClientResponseHandler.class));
-		return new ApacheHttpClientImpl(httpClient, new ClientConfig(RandomUserClient.DEFAULT_API_URL, null));
+		return new ApacheHttp5RandomUserClient(httpClient, new ClientConfig(RandomUserClient.DEFAULT_API_URL, null));
 	}
 
 	@Test
 	@DisplayName("HTTP 500 maps to RandomUserApiException with status 500 and body")
 	void mapsServerError() throws IOException {
-		ApacheHttpClientImpl client = clientReturning(500, ERROR_BODY);
+		ApacheHttp5RandomUserClient client = clientReturning(500, ERROR_BODY);
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -140,7 +140,7 @@ class ApacheHttpClientErrorTest {
 	@Test
 	@DisplayName("HTTP 429 maps to RandomUserApiException with status 429")
 	void mapsRateLimit() throws IOException {
-		ApacheHttpClientImpl client = clientReturning(429, ERROR_BODY);
+		ApacheHttp5RandomUserClient client = clientReturning(429, ERROR_BODY);
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -151,7 +151,7 @@ class ApacheHttpClientErrorTest {
 	@Test
 	@DisplayName("malformed 2xx body maps to RandomUserApiException")
 	void mapsMalformedBody() throws IOException {
-		ApacheHttpClientImpl client = clientReturning(200, "{not valid json");
+		ApacheHttp5RandomUserClient client = clientReturning(200, "{not valid json");
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -161,7 +161,7 @@ class ApacheHttpClientErrorTest {
 	@Test
 	@DisplayName("versioned call with HTTP 500 maps to RandomUserApiException")
 	void mapsVersionedServerError() throws IOException {
-		ApacheHttpClientImpl client = clientReturning(500, ERROR_BODY);
+		ApacheHttp5RandomUserClient client = clientReturning(500, ERROR_BODY);
 
 		RandomUserApiException thrown = expectVersionedRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -172,7 +172,7 @@ class ApacheHttpClientErrorTest {
 	@Test
 	@DisplayName("versioned query-map call with HTTP 503 maps to RandomUserApiException")
 	void mapsVersionedQueryMapError() throws IOException {
-		ApacheHttpClientImpl client = clientReturning(503, ERROR_BODY);
+		ApacheHttp5RandomUserClient client = clientReturning(503, ERROR_BODY);
 
 		RandomUserApiException thrown = expectVersionedRandomUserApiException(client, Map.of("seed", "x"));
 
@@ -186,7 +186,7 @@ class ApacheHttpClientErrorTest {
 		CloseableHttpClient httpClient = mock(CloseableHttpClient.class);
 		doThrow(new IOException("connection refused"))
 				.when(httpClient).execute(any(BasicClassicHttpRequest.class), any(HttpClientResponseHandler.class));
-		ApacheHttpClientImpl client = new ApacheHttpClientImpl(httpClient,
+		ApacheHttp5RandomUserClient client = new ApacheHttp5RandomUserClient(httpClient,
 				new ClientConfig(RandomUserClient.DEFAULT_API_URL, null));
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
@@ -205,7 +205,7 @@ class ApacheHttpClientErrorTest {
 			return handler.handleResponse(response(200, "{\"results\":[{}]}"));
 		}).when(httpClient).execute(captor.capture(), any(HttpClientResponseHandler.class));
 		// A base URL without a trailing slash yields a clean URI when no query is appended.
-		ApacheHttpClientImpl client = new ApacheHttpClientImpl(httpClient,
+		ApacheHttp5RandomUserClient client = new ApacheHttp5RandomUserClient(httpClient,
 				new ClientConfig("https://randomuser.me", null));
 
 		Map<String, Object> result = client.random(ApiVersion.V1_1, new HashMap<>());
@@ -223,7 +223,7 @@ class ApacheHttpClientErrorTest {
 			HttpClientResponseHandler<Object> handler = invocation.getArgument(1);
 			return handler.handleResponse(response(200, "{\"results\":[{}]}"));
 		}).when(httpClient).execute(captor.capture(), any(HttpClientResponseHandler.class));
-		ApacheHttpClientImpl client = new ApacheHttpClientImpl(httpClient,
+		ApacheHttp5RandomUserClient client = new ApacheHttp5RandomUserClient(httpClient,
 				new ClientConfig("https://randomuser.me/?x=1", null));
 
 		Map<String, Object> query = new HashMap<>();
@@ -237,7 +237,7 @@ class ApacheHttpClientErrorTest {
 	@Test
 	@DisplayName("HTTP 100 (< 200) maps to RandomUserApiException as an unexpected status")
 	void mapsStatusBelow200() throws IOException {
-		ApacheHttpClientImpl client = clientReturning(100, ERROR_BODY);
+		ApacheHttp5RandomUserClient client = clientReturning(100, ERROR_BODY);
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -254,7 +254,7 @@ class ApacheHttpClientErrorTest {
 			inner.setEntity(null);
 			return handler.handleResponse(CloseableHttpResponse.adapt(inner));
 		}).when(httpClient).execute(any(BasicClassicHttpRequest.class), any(HttpClientResponseHandler.class));
-		ApacheHttpClientImpl client = new ApacheHttpClientImpl(httpClient,
+		ApacheHttp5RandomUserClient client = new ApacheHttp5RandomUserClient(httpClient,
 				new ClientConfig(RandomUserClient.DEFAULT_API_URL, null));
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());

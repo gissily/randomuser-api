@@ -16,6 +16,7 @@
 
 package xyz.opcal.tools.client.impl;
 
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
@@ -38,12 +39,14 @@ import xyz.opcal.tools.response.RandomuserResponse;
  *
  * <p>Each call builds the endpoint path and encoded query string relative
  * to the RestClient base URL and lets RestClient decode the response body
- * into the requested type through its message converters. HTTP failures
- * retain their status and raw body; transport and decoding failures use
- * the shared no-response exception shape.
+ * into the requested type through its message converters. The request URI
+ * is passed as a {@link URI} object so the percent-encoded query reaches
+ * the transport unchanged — a String would be re-encoded as a URI template.
+ * HTTP failures retain their status and raw body; transport and decoding
+ * failures use the shared no-response exception shape.
  */
 @Slf4j
-public class RestClientImpl implements RandomUserClient {
+public class SpringRandomUserRestClient implements RandomUserClient {
 
 	private final RestClient restClient;
 
@@ -53,7 +56,7 @@ public class RestClientImpl implements RandomUserClient {
 	 * @param restClient
 	 * 		the synchronous RestClient used for requests, already bound to the API base URL.
 	 */
-	RestClientImpl(RestClient restClient) {
+	SpringRandomUserRestClient(RestClient restClient) {
 		this.restClient = restClient;
 	}
 
@@ -83,7 +86,7 @@ public class RestClientImpl implements RandomUserClient {
 		String uri = buildQueryUri(path, queryMap);
 		try {
 			T result = this.restClient.get()
-					.uri(uri)
+					.uri(URI.create(uri))
 					.accept(MediaType.APPLICATION_JSON)
 					.retrieve()
 					.body(typeReference);

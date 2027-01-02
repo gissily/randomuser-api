@@ -56,7 +56,7 @@ import xyz.opcal.tools.response.RandomuserResponse;
  * single, implementation-agnostic error contract instead of a Jetty-specific exception.
  */
 @Slf4j
-public class JettyHttpClientImpl implements RandomUserClient {
+public class JettyRandomUserClient implements RandomUserClient {
 
 	private static final String JSON_MEDIA_TYPE = "application/json";
 
@@ -74,7 +74,7 @@ public class JettyHttpClientImpl implements RandomUserClient {
 	 * @param config
 	 * 		the client configuration carrying the API base URL and HTTP timeout.
 	 */
-	JettyHttpClientImpl(HttpClient httpClient, ClientConfig config) {
+	JettyRandomUserClient(HttpClient httpClient, ClientConfig config) {
 		this.httpClient = httpClient;
 		this.apiUrl = config.apiUrl();
 		this.timeout = config.timeout();

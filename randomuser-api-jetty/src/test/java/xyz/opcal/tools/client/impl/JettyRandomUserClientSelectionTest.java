@@ -28,7 +28,7 @@ import xyz.opcal.tools.client.RandomUserClient;
 /**
  * Tests for explicit, property-based, and SPI selection of the Jetty-backed implementation.
  */
-class JettyHttpClientSelectionTest {
+class JettyRandomUserClientSelectionTest {
 
 	/**
 	 * Clears the {@code randomuser.client.impl} system property after each test so a value set by
@@ -43,25 +43,25 @@ class JettyHttpClientSelectionTest {
 	@DisplayName("explicit implementation class resolves to the Jetty-backed client")
 	void explicitResolvesJetty() {
 		RandomUserClient client = RandomUserClient.builder()
-				.implementation(JettyHttpClientFactory.class)
+				.implementation(JettyRandomUserClientFactory.class)
 				.build();
-		assertInstanceOf(JettyHttpClientImpl.class, client);
+		assertInstanceOf(JettyRandomUserClient.class, client);
 	}
 
 	@Test
 	@DisplayName("system property resolves to the Jetty-backed client")
 	void systemPropertyResolvesJetty() {
 		System.setProperty(RandomUserClient.SYSTEM_PROPERTY_IMPLEMENTATION,
-				JettyHttpClientFactory.class.getName());
+				JettyRandomUserClientFactory.class.getName());
 		RandomUserClient client = RandomUserClient.builder().build();
-		assertInstanceOf(JettyHttpClientImpl.class, client);
+		assertInstanceOf(JettyRandomUserClient.class, client);
 	}
 
 	@Test
 	@DisplayName("SPI discovery resolves to the Jetty-backed client")
 	void spiResolvesJetty() {
 		RandomUserClient client = RandomUserClient.builder().build();
-		assertInstanceOf(JettyHttpClientImpl.class, client);
+		assertInstanceOf(JettyRandomUserClient.class, client);
 	}
 
 	@Test

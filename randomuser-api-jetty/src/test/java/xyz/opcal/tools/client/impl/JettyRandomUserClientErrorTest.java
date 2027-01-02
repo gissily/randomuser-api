@@ -55,7 +55,7 @@ import xyz.opcal.tools.request.RandomuserRequest;
  * Tests that the Jetty-backed client maps every underlying transport/HTTP failure to the core
  * module's {@link RandomUserApiException} so callers never observe a Jetty-specific exception.
  */
-class JettyHttpClientErrorTest {
+class JettyRandomUserClientErrorTest {
 
 	private static final String ERROR_BODY = "{\"message\":\"boom\"}";
 
@@ -66,7 +66,7 @@ class JettyHttpClientErrorTest {
 		return response;
 	}
 
-	private static JettyHttpClientImpl clientReturning(int status, String body) {
+	private static JettyRandomUserClient clientReturning(int status, String body) {
 		HttpClient httpClient = mock(HttpClient.class);
 		Request request = mock(Request.class);
 		when(httpClient.newRequest(any(URI.class))).thenReturn(request);
@@ -79,7 +79,7 @@ class JettyHttpClientErrorTest {
 		} catch (InterruptedException | TimeoutException | ExecutionException e) {
 			throw new IllegalStateException(e);
 		}
-		return new JettyHttpClientImpl(httpClient, new ClientConfig(RandomUserClient.DEFAULT_API_URL, null));
+		return new JettyRandomUserClient(httpClient, new ClientConfig(RandomUserClient.DEFAULT_API_URL, null));
 	}
 
 	private static RandomUserApiException expectRandomUserApiException(RandomUserClient client, RandomuserRequest request) {
@@ -94,7 +94,7 @@ class JettyHttpClientErrorTest {
 		return assertThrows(RandomUserApiException.class, () -> client.random(ApiVersion.V1_1, queryMap));
 	}
 
-	private static JettyHttpClientImpl clientFailing(Exception failure) {
+	private static JettyRandomUserClient clientFailing(Exception failure) {
 		HttpClient httpClient = mock(HttpClient.class);
 		Request request = mock(Request.class);
 		when(httpClient.newRequest(any(URI.class))).thenReturn(request);
@@ -114,13 +114,13 @@ class JettyHttpClientErrorTest {
 		} catch (InterruptedException | TimeoutException | ExecutionException e) {
 			throw new IllegalStateException(e);
 		}
-		return new JettyHttpClientImpl(httpClient, new ClientConfig(RandomUserClient.DEFAULT_API_URL, null));
+		return new JettyRandomUserClient(httpClient, new ClientConfig(RandomUserClient.DEFAULT_API_URL, null));
 	}
 
 	@Test
 	@DisplayName("HTTP 500 maps to RandomUserApiException with status 500 and body")
 	void mapsServerError() {
-		JettyHttpClientImpl client = clientReturning(500, ERROR_BODY);
+		JettyRandomUserClient client = clientReturning(500, ERROR_BODY);
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -131,7 +131,7 @@ class JettyHttpClientErrorTest {
 	@Test
 	@DisplayName("HTTP 429 maps to RandomUserApiException with status 429")
 	void mapsRateLimit() {
-		JettyHttpClientImpl client = clientReturning(429, ERROR_BODY);
+		JettyRandomUserClient client = clientReturning(429, ERROR_BODY);
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -142,7 +142,7 @@ class JettyHttpClientErrorTest {
 	@Test
 	@DisplayName("HTTP 100 maps to RandomUserApiException as an unexpected status")
 	void mapsStatusBelow200() {
-		JettyHttpClientImpl client = clientReturning(100, ERROR_BODY);
+		JettyRandomUserClient client = clientReturning(100, ERROR_BODY);
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -152,7 +152,7 @@ class JettyHttpClientErrorTest {
 	@Test
 	@DisplayName("HTTP 500 with a null body maps to RandomUserApiException with an empty responseBody")
 	void mapsServerErrorNullBody() {
-		JettyHttpClientImpl client = clientReturning(500, null);
+		JettyRandomUserClient client = clientReturning(500, null);
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -163,7 +163,7 @@ class JettyHttpClientErrorTest {
 	@Test
 	@DisplayName("malformed 2xx body maps to RandomUserApiException")
 	void mapsMalformedBody() {
-		JettyHttpClientImpl client = clientReturning(200, "{not valid json");
+		JettyRandomUserClient client = clientReturning(200, "{not valid json");
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -173,7 +173,7 @@ class JettyHttpClientErrorTest {
 	@Test
 	@DisplayName("versioned call with HTTP 500 maps to RandomUserApiException")
 	void mapsVersionedServerError() {
-		JettyHttpClientImpl client = clientReturning(500, ERROR_BODY);
+		JettyRandomUserClient client = clientReturning(500, ERROR_BODY);
 
 		RandomUserApiException thrown = expectVersionedRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -184,7 +184,7 @@ class JettyHttpClientErrorTest {
 	@Test
 	@DisplayName("versioned query-map call with HTTP 503 maps to RandomUserApiException")
 	void mapsVersionedQueryMapError() {
-		JettyHttpClientImpl client = clientReturning(503, ERROR_BODY);
+		JettyRandomUserClient client = clientReturning(503, ERROR_BODY);
 
 		RandomUserApiException thrown = expectVersionedRandomUserApiException(client, Map.of("seed", "x"));
 
@@ -195,7 +195,7 @@ class JettyHttpClientErrorTest {
 	@Test
 	@DisplayName("interrupted send maps to RandomUserApiException and restores the interrupt flag")
 	void mapsInterrupted() {
-		JettyHttpClientImpl client = clientFailing(new InterruptedException("interrupted"));
+		JettyRandomUserClient client = clientFailing(new InterruptedException("interrupted"));
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -207,7 +207,7 @@ class JettyHttpClientErrorTest {
 	@Test
 	@DisplayName("timeout maps to RandomUserApiException")
 	void mapsTimeout() {
-		JettyHttpClientImpl client = clientFailing(new TimeoutException("timed out"));
+		JettyRandomUserClient client = clientFailing(new TimeoutException("timed out"));
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -218,7 +218,7 @@ class JettyHttpClientErrorTest {
 	@Test
 	@DisplayName("timeout wrapped in ExecutionException maps to RandomUserApiException")
 	void mapsWrappedTimeout() {
-		JettyHttpClientImpl client = clientFailing(new ExecutionException(new TimeoutException("timed out")));
+		JettyRandomUserClient client = clientFailing(new ExecutionException(new TimeoutException("timed out")));
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -230,7 +230,7 @@ class JettyHttpClientErrorTest {
 	@DisplayName("other ExecutionException causes map to RandomUserApiException preserving the cause")
 	void mapsExecutionException() {
 		RuntimeException cause = new RuntimeException("connection refused");
-		JettyHttpClientImpl client = clientFailing(new ExecutionException(cause));
+		JettyRandomUserClient client = clientFailing(new ExecutionException(cause));
 
 		RandomUserApiException thrown = expectRandomUserApiException(client, RandomuserRequest.builder().build());
 
@@ -255,7 +255,7 @@ class JettyHttpClientErrorTest {
 		} catch (InterruptedException | TimeoutException | ExecutionException e) {
 			throw new IllegalStateException(e);
 		}
-		JettyHttpClientImpl client = new JettyHttpClientImpl(httpClient, new ClientConfig("https://randomuser.me", null));
+		JettyRandomUserClient client = new JettyRandomUserClient(httpClient, new ClientConfig("https://randomuser.me", null));
 
 		Map<String, Object> result = client.random(ApiVersion.V1_1, new HashMap<>());
 
@@ -279,7 +279,7 @@ class JettyHttpClientErrorTest {
 		} catch (InterruptedException | TimeoutException | ExecutionException e) {
 			throw new IllegalStateException(e);
 		}
-		JettyHttpClientImpl client = new JettyHttpClientImpl(httpClient, new ClientConfig("https://randomuser.me/?x=1", null));
+		JettyRandomUserClient client = new JettyRandomUserClient(httpClient, new ClientConfig("https://randomuser.me/?x=1", null));
 
 		Map<String, Object> query = new HashMap<>();
 		query.put("seed", "jetty");
@@ -303,7 +303,7 @@ class JettyHttpClientErrorTest {
 		} catch (InterruptedException | TimeoutException | ExecutionException e) {
 			throw new IllegalStateException(e);
 		}
-		JettyHttpClientImpl client = new JettyHttpClientImpl(httpClient,
+		JettyRandomUserClient client = new JettyRandomUserClient(httpClient,
 				new ClientConfig(RandomUserClient.DEFAULT_API_URL, Duration.ofSeconds(5)));
 
 		Map<String, Object> result = client.random(ApiVersion.V1_1, Map.of("seed", "jetty"));
@@ -315,7 +315,7 @@ class JettyHttpClientErrorTest {
 	@Test
 	@DisplayName("latest random(Request) deserializes a 200 response into a typed response")
 	void latestSuccess() {
-		JettyHttpClientImpl client = clientReturning(200, "{\"results\":[{}],\"info\":{}}");
+		JettyRandomUserClient client = clientReturning(200, "{\"results\":[{}],\"info\":{}}");
 
 		xyz.opcal.tools.response.RandomuserResponse result = client.random(RandomuserRequest.builder().build());
 

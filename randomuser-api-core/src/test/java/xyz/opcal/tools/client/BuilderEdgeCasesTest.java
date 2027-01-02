@@ -32,7 +32,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
-import xyz.opcal.tools.client.impl.JDKHttpClientImpl;
+import xyz.opcal.tools.client.impl.JDKRandomUserClient;
 
 /**
  * Edge-case tests for the {@link RandomUserClient.Builder} covering the branches not exercised by
@@ -64,7 +64,7 @@ class BuilderEdgeCasesTest {
 
 			assertNotNull(client);
 			// ExampleFactory is first in the list, so it wins and delegates to the JDK HttpClient implementation.
-			assertInstanceOf(JDKHttpClientImpl.class, client);
+			assertInstanceOf(JDKRandomUserClient.class, client);
 		}
 	}
 
@@ -81,7 +81,7 @@ class BuilderEdgeCasesTest {
 			RandomUserClient client = RandomUserClient.builder().build();
 
 			assertNotNull(client);
-			assertInstanceOf(JDKHttpClientImpl.class, client);
+			assertInstanceOf(JDKRandomUserClient.class, client);
 		}
 	}
 

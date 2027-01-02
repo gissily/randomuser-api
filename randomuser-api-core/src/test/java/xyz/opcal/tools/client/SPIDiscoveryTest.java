@@ -28,7 +28,7 @@ import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import xyz.opcal.tools.client.impl.JDKHttpClientImpl;
+import xyz.opcal.tools.client.impl.JDKRandomUserClient;
 
 /**
  * Tests for SPI-based implementation discovery (T052).
@@ -36,7 +36,7 @@ import xyz.opcal.tools.client.impl.JDKHttpClientImpl;
  * <p>These tests prove that the test-only {@link ExampleFactory} is registered via
  * {@code src/test/resources/META-INF/services/xyz.opcal.tools.client.RandomUserClientFactory}
  * and discovered by {@link ServiceLoader}. Because {@link ExampleFactory} delegates to the JDK
- * {@code HttpClient} implementation, SPI discovery produces the SAME {@link JDKHttpClientImpl}
+ * {@code HttpClient} implementation, SPI discovery produces the SAME {@link JDKRandomUserClient}
  * that the hardcoded fallback would — so registering it does not change the behaviour of the
  * real-API integration tests ({@code RandomUserClientTests}).
  */
@@ -59,7 +59,7 @@ class SPIDiscoveryTest {
 
 		assertNotNull(client);
 		// The discovered ExampleFactory delegates to the JDK HttpClient implementation.
-		assertInstanceOf(JDKHttpClientImpl.class, client);
+		assertInstanceOf(JDKRandomUserClient.class, client);
 	}
 
 	@Test
@@ -69,8 +69,8 @@ class SPIDiscoveryTest {
 
 		RandomUserClient client = new ExampleFactory().create(config);
 
-		// Transparency guarantee: SPI discovery yields a JDKHttpClientImpl, identical to the
+		// Transparency guarantee: SPI discovery yields a JDKRandomUserClient, identical to the
 		// hardcoded fallback — hence it cannot affect RandomUserClientTests behaviour.
-		assertInstanceOf(JDKHttpClientImpl.class, client);
+		assertInstanceOf(JDKRandomUserClient.class, client);
 	}
 }

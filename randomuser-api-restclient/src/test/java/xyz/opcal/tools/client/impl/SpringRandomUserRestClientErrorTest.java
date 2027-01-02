@@ -29,6 +29,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
@@ -53,9 +54,10 @@ import xyz.opcal.tools.request.ApiVersion;
 import xyz.opcal.tools.request.RandomuserRequest;
 
 /**
- * Tests for HTTP, transport, timeout, and decoding failures, using a mocked RestClient.
+ * Tests for the request URI and for HTTP, transport, timeout, and decoding
+ * failures, using a mocked RestClient.
  */
-class RestClientErrorTest {
+class SpringRandomUserRestClientErrorTest {
 
 	private static final String ERROR_BODY = "{\"message\":\"boom\"}";
 
@@ -73,10 +75,10 @@ class RestClientErrorTest {
 		this.request = mock(RequestHeadersUriSpec.class);
 		this.response = mock(ResponseSpec.class);
 		doReturn(this.request).when(this.restClient).get();
-		doReturn(this.request).when(this.request).uri(any(String.class));
+		doReturn(this.request).when(this.request).uri(any(URI.class));
 		doReturn(this.request).when(this.request).accept(any(MediaType[].class));
 		when(this.request.retrieve()).thenReturn(this.response);
-		this.client = new RestClientImpl(this.restClient);
+		this.client = new SpringRandomUserRestClient(this.restClient);
 	}
 
 	private RestClientResponseException httpError(int status) {
@@ -111,7 +113,17 @@ class RestClientErrorTest {
 		assertEquals(429, thrown.getStatusCode());
 		assertEquals(ERROR_BODY, thrown.getResponseBody());
 		verify(this.restClient).get();
-		verify(this.request).uri("/api/1.1/?seed=limited");
+		verify(this.request).uri(URI.create("/api/1.1/?seed=limited"));
+	}
+
+	@Test
+	@DisplayName("a comma in a query value reaches the request URI single-encoded")
+	void preservesSingleEncodedQueryValue() {
+		doReturn(Map.of()).when(this.response).body((ParameterizedTypeReference<?>) any());
+
+		this.client.random(ApiVersion.V1_1, Map.of("gender", "male,female"));
+
+		verify(this.request).uri(URI.create("/api/1.1/?gender=male%2Cfemale"));
 	}
 
 	@Test

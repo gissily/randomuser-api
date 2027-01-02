@@ -123,7 +123,7 @@ public class MyFactory implements RandomUserClientFactory {
     @Override
     public RandomUserClient create(ClientConfig config) {
         // config carries the builder's apiUrl and timeout.
-        return new JDKHttpClientImpl(config);
+        return new JDKRandomUserClient(config);
     }
 }
 ```

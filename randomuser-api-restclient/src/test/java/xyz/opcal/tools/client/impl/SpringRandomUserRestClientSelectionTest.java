@@ -29,7 +29,7 @@ import xyz.opcal.tools.client.RandomUserClient;
 /**
  * Tests for selection through the existing builder and service loader.
  */
-class RestClientSelectionTest {
+class SpringRandomUserRestClientSelectionTest {
 
 	@AfterEach
 	void clearSystemProperty() {
@@ -39,38 +39,38 @@ class RestClientSelectionTest {
 	@Test
 	@DisplayName("explicit selection works without a Spring context")
 	void explicitSelection() {
-		assertInstanceOf(RestClientImpl.class,
-				RandomUserClient.builder().implementation(RestClientFactory.class).build());
+		assertInstanceOf(SpringRandomUserRestClient.class,
+				RandomUserClient.builder().implementation(SpringRandomUserRestClientFactory.class).build());
 	}
 
 	@Test
 	@DisplayName("system property selects the RestClient factory")
 	void systemPropertySelection() {
-		System.setProperty(RandomUserClient.SYSTEM_PROPERTY_IMPLEMENTATION, RestClientFactory.class.getName());
-		assertInstanceOf(RestClientImpl.class, RandomUserClient.builder().build());
+		System.setProperty(RandomUserClient.SYSTEM_PROPERTY_IMPLEMENTATION, SpringRandomUserRestClientFactory.class.getName());
+		assertInstanceOf(SpringRandomUserRestClient.class, RandomUserClient.builder().build());
 	}
 
 	@Test
 	@DisplayName("service loader discovers the provider on the module classpath")
 	void serviceLoaderSelection() {
-		assertInstanceOf(RestClientImpl.class, RandomUserClient.builder().build());
+		assertInstanceOf(SpringRandomUserRestClient.class, RandomUserClient.builder().build());
 	}
 
 	@Test
 	@DisplayName("explicit selection takes precedence over the system property")
 	void explicitSelectionPrecedence() {
 		System.setProperty(RandomUserClient.SYSTEM_PROPERTY_IMPLEMENTATION, "missing.Factory");
-		assertInstanceOf(RestClientImpl.class,
-				RandomUserClient.builder().implementation(RestClientFactory.class).build());
+		assertInstanceOf(SpringRandomUserRestClient.class,
+				RandomUserClient.builder().implementation(SpringRandomUserRestClientFactory.class).build());
 	}
 
 	@Test
 	@DisplayName("builder API URL and timeout build a RestClient implementation")
 	void builderConfiguration() {
-		assertInstanceOf(RestClientImpl.class, RandomUserClient.builder()
+		assertInstanceOf(SpringRandomUserRestClient.class, RandomUserClient.builder()
 				.apiUrl(RandomUserClient.DEFAULT_API_URL)
 				.timeout(Duration.ofSeconds(7))
-				.implementation(RestClientFactory.class)
+				.implementation(SpringRandomUserRestClientFactory.class)
 				.build());
 	}
 

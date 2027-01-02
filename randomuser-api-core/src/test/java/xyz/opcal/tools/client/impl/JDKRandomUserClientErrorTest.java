@@ -52,12 +52,12 @@ import xyz.opcal.tools.request.ApiVersion;
 import xyz.opcal.tools.request.RandomuserRequest;
 
 /**
- * Error/edge-path tests for {@link JDKHttpClientImpl}. These paths cannot be triggered
+ * Error/edge-path tests for {@link JDKRandomUserClient}. These paths cannot be triggered
  * deterministically against the live randomuser.me API (HTTP 4xx/5xx, request timeout, network
  * failure, interruption), so they use a mocked {@link HttpClient}. Every happy-path and
  * serialization case is covered by {@code RandomUserClientTests} against the real API.
  */
-class JDKHttpClientImplErrorTest {
+class JDKRandomUserClientErrorTest {
 
 	private static final byte[] SAMPLE_BODY = "{\"error\":\"boom\"}".getBytes(StandardCharsets.UTF_8);
 
@@ -80,12 +80,12 @@ class JDKHttpClientImplErrorTest {
 		mockedHttpClient.close();
 	}
 
-	private JDKHttpClientImpl newClient() {
+	private JDKRandomUserClient newClient() {
 		return newClient(RandomUserClient.DEFAULT_API_URL, Duration.ofSeconds(30));
 	}
 
-	private JDKHttpClientImpl newClient(String apiUrl, Duration timeout) {
-		return new JDKHttpClientImpl(new ClientConfig(apiUrl, timeout));
+	private JDKRandomUserClient newClient(String apiUrl, Duration timeout) {
+		return new JDKRandomUserClient(new ClientConfig(apiUrl, timeout));
 	}
 
 	@SuppressWarnings("unchecked")
@@ -101,7 +101,7 @@ class JDKHttpClientImplErrorTest {
 	void rateLimitThrows() throws Exception {
 		doReturn(httpResponse(429)).when(httpClient).send(any(HttpRequest.class), any());
 
-		JDKHttpClientImpl client = newClient();
+		JDKRandomUserClient client = newClient();
 		RandomuserRequest request = RandomuserRequest.builder().build();
 		RandomUserApiException thrown = assertThrows(RandomUserApiException.class, () -> client.random(request));
 
@@ -113,7 +113,7 @@ class JDKHttpClientImplErrorTest {
 	void serverErrorThrows() throws Exception {
 		doReturn(httpResponse(500)).when(httpClient).send(any(HttpRequest.class), any());
 
-		JDKHttpClientImpl client = newClient();
+		JDKRandomUserClient client = newClient();
 		RandomuserRequest request = RandomuserRequest.builder().build();
 		RandomUserApiException thrown = assertThrows(RandomUserApiException.class, () -> client.random(request));
 
@@ -126,7 +126,7 @@ class JDKHttpClientImplErrorTest {
 	void ioErrorThrows() throws Exception {
 		doThrow(new IOException("connection refused")).when(httpClient).send(any(HttpRequest.class), any());
 
-		JDKHttpClientImpl client = newClient();
+		JDKRandomUserClient client = newClient();
 		RandomuserRequest request = RandomuserRequest.builder().build();
 		RandomUserApiException thrown = assertThrows(RandomUserApiException.class, () -> client.random(request));
 
@@ -139,7 +139,7 @@ class JDKHttpClientImplErrorTest {
 	void interruptedThrows() throws Exception {
 		doThrow(new InterruptedException("interrupted")).when(httpClient).send(any(HttpRequest.class), any());
 
-		JDKHttpClientImpl client = newClient();
+		JDKRandomUserClient client = newClient();
 		RandomuserRequest request = RandomuserRequest.builder().build();
 		RandomUserApiException thrown = assertThrows(RandomUserApiException.class, () -> client.random(request));
 
@@ -155,7 +155,7 @@ class JDKHttpClientImplErrorTest {
 	void statusBelow200Throws() throws Exception {
 		doReturn(httpResponse(100)).when(httpClient).send(any(HttpRequest.class), any());
 
-		JDKHttpClientImpl client = newClient();
+		JDKRandomUserClient client = newClient();
 		RandomuserRequest request = RandomuserRequest.builder().build();
 		RandomUserApiException thrown = assertThrows(RandomUserApiException.class, () -> client.random(request));
 
@@ -177,7 +177,7 @@ class JDKHttpClientImplErrorTest {
 	@DisplayName("A base URL containing a question mark appends a non-empty query with an ampersand")
 	void urlWithQuestionMarkAppendsAmpersand() throws Exception {
 		// A base URL that already contains '?' must join a non-empty query with '&', not '?'.
-		JDKHttpClientImpl client = newClient("https://randomuser.me/?x=1", Duration.ofSeconds(30));
+		JDKRandomUserClient client = newClient("https://randomuser.me/?x=1", Duration.ofSeconds(30));
 		doReturn(httpResponse(200)).when(httpClient).send(any(HttpRequest.class), any());
 
 		Map<String, Object> query = new HashMap<>();
@@ -191,7 +191,7 @@ class JDKHttpClientImplErrorTest {
 	@DisplayName("A base URL without a question mark joins the query with a question mark")
 	void urlWithoutQuestionMarkJoinsWithQuery() throws Exception {
 		// A base URL without '?' must join a non-empty query with '?'.
-		JDKHttpClientImpl client = newClient("https://randomuser.me", Duration.ofSeconds(30));
+		JDKRandomUserClient client = newClient("https://randomuser.me", Duration.ofSeconds(30));
 		doReturn(httpResponse(200)).when(httpClient).send(any(HttpRequest.class), any());
 
 		Map<String, Object> query = new HashMap<>();
@@ -204,7 +204,7 @@ class JDKHttpClientImplErrorTest {
 	@Test
 	@DisplayName("The configured timeout is applied to each outgoing request")
 	void timeoutAppliedToRequest() throws Exception {
-		// The mockStatic setUp already intercepted HttpClient.newBuilder(), so any JDKHttpClientImpl
+		// The mockStatic setUp already intercepted HttpClient.newBuilder(), so any JDKRandomUserClient
 		// built here uses the injected mock httpClient. Build the client through the public builder with
 		// an overridden timeout (covering Builder.timeout(...)), then drive a real request through
 		// randomUser and capture the HttpRequest to assert its timeout equals the configured value —

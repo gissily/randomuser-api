@@ -29,7 +29,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import lombok.extern.slf4j.Slf4j;
 
-import xyz.opcal.tools.client.impl.JDKHttpClientFactory;
+import xyz.opcal.tools.client.impl.JDKRandomUserClientFactory;
 import xyz.opcal.tools.request.ApiVersion;
 import xyz.opcal.tools.request.RandomuserRequest;
 import xyz.opcal.tools.response.RandomuserResponse;
@@ -211,7 +211,7 @@ public interface RandomUserClient {
 			List<RandomUserClientFactory> availableFactories = StreamSupport.stream(
 					RandomUserClientFactoryManager.getFactoryLoader().spliterator(), false).toList();
 			if (availableFactories.isEmpty()) {
-				return new JDKHttpClientFactory().create(config);
+				return new JDKRandomUserClientFactory().create(config);
 			}
 			if (availableFactories.size() > 1) {
 				log.warn("Multiple RandomUserClientFactory implementations found ({}); using the first: {}",

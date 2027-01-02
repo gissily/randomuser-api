@@ -16,14 +16,12 @@
 
 package xyz.opcal.tools.client.impl;
 
-import org.eclipse.jetty.client.HttpClient;
-
 import xyz.opcal.tools.client.ClientConfig;
 import xyz.opcal.tools.client.RandomUserClient;
 import xyz.opcal.tools.client.RandomUserClientFactory;
 
 /**
- * {@link RandomUserClientFactory} producing the Jetty-backed {@link RandomUserClient}.
+ * {@link RandomUserClientFactory} producing the Apache HttpClient5-backed {@link RandomUserClient}.
  *
  * <p>It is registered via SPI
  * ({@code META-INF/services/xyz.opcal.tools.client.RandomUserClientFactory}), so
@@ -31,31 +29,20 @@ import xyz.opcal.tools.client.RandomUserClientFactory;
  * its own: the API base URL and timeout arrive through {@link #create(ClientConfig)}, and the
  * factory is instantiated by {@link java.util.ServiceLoader} using its no-arg constructor.
  *
- * <p>The underlying Jetty {@link HttpClient} is started before the client is returned, and its
- * connect and idle timeouts derive from the configured timeout; connection management otherwise
- * uses Jetty's internal defaults and is reused across every request of the created client.
+ * <p>The underlying {@code CloseableHttpClient} is built with a pooled connection manager, so
+ * connection pooling and retry use the Apache HttpClient5 internal defaults and are reused
+ * across every request of the created client.
  */
-public class JettyHttpClientFactory implements RandomUserClientFactory {
+public class ApacheHttp5RandomUserClientFactory implements RandomUserClientFactory {
 
 	/**
-	 * Creates a new client from the supplied configuration, starting a Jetty {@link HttpClient}
-	 * whose connect and idle timeouts are derived from the configured timeout.
+	 * Creates a new client from the supplied configuration.
 	 *
 	 * @param config the resolved client configuration (API base URL and HTTP timeout).
-	 * @return a new Jetty-backed client.
+	 * @return a new Apache HttpClient5-backed client.
 	 */
 	@Override
 	public RandomUserClient create(ClientConfig config) {
-		HttpClient httpClient = new HttpClient();
-		if (config.timeout() != null) {
-			httpClient.setConnectTimeout(config.timeout().toMillis());
-			httpClient.setIdleTimeout(config.timeout().toMillis());
-		}
-		try {
-			httpClient.start();
-		} catch (Exception e) {
-			throw new IllegalStateException("Failed to start Jetty HttpClient", e);
-		}
-		return new JettyHttpClientImpl(httpClient, config);
+		return new ApacheHttp5RandomUserClient(config);
 	}
 }

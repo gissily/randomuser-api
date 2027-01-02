@@ -68,7 +68,7 @@ follows the core module's selection precedence:
 2. otherwise the system property `randomuser.client.impl` wins;
 3. otherwise the single SPI-registered implementation (OpenFeign) is used;
 4. with no implementation module registered at all, the built-in JDK `HttpClient`
-   `JDKHttpClientImpl` is used as the hardcoded fallback.
+   `JDKRandomUserClient` is used as the hardcoded fallback.
 
 The JDK factory is intentionally **not** registered via SPI, so it never competes with a
 classpath implementation.

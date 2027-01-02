@@ -16,7 +16,7 @@
 
 package xyz.opcal.tools.client;
 
-import xyz.opcal.tools.client.impl.JDKHttpClientFactory;
+import xyz.opcal.tools.client.impl.JDKRandomUserClientFactory;
 
 /**
  * Second test-only {@link RandomUserClientFactory} registered via SPI alongside
@@ -28,6 +28,6 @@ public class ExampleFactory2 implements RandomUserClientFactory {
 
 	@Override
 	public RandomUserClient create(ClientConfig config) {
-		return new JDKHttpClientFactory().create(config);
+		return new JDKRandomUserClientFactory().create(config);
 	}
 }
